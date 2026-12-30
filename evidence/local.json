@@ -1,0 +1,73 @@
+{
+  "chromium": "159.0.8154.6",
+  "captures": [
+    {
+      "id": "F7",
+      "basket": "commerce",
+      "total": "$51.84",
+      "pixels": 0,
+      "area": {
+        "x": 370.109375,
+        "y": 633,
+        "width": 14.890625,
+        "height": 29,
+        "top": 633,
+        "right": 385,
+        "bottom": 662,
+        "left": 370.109375
+      },
+      "sha256": "770754236c016e59758969d3bd4805f8cba5c0472472c8b1b11e81aa5568a73e"
+    },
+    {
+      "id": "K3",
+      "basket": "commerce",
+      "total": "$51.83",
+      "pixels": 191,
+      "area": {
+        "x": 370.109375,
+        "y": 633,
+        "width": 14.890625,
+        "height": 29,
+        "top": 633,
+        "right": 385,
+        "bottom": 662,
+        "left": 370.109375
+      },
+      "sha256": "c3085958b9b1fa65b82442257dd156436e1ea76db7748c650b79d22b4cd39cc9"
+    },
+    {
+      "id": "J8",
+      "basket": "delivery",
+      "total": "$36.37",
+      "pixels": 0,
+      "area": {
+        "x": 370.109375,
+        "y": 710,
+        "width": 14.890625,
+        "height": 29,
+        "top": 710,
+        "right": 385,
+        "bottom": 739,
+        "left": 370.109375
+      },
+      "sha256": "22a5791a628ae271e931f10ed7cb668cc8d400429e4b2c5460bb0be06da608c0"
+    },
+    {
+      "id": "B2",
+      "basket": "delivery",
+      "total": "$36.38",
+      "pixels": 188,
+      "area": {
+        "x": 370.109375,
+        "y": 710,
+        "width": 14.890625,
+        "height": 29,
+        "top": 710,
+        "right": 385,
+        "bottom": 739,
+        "left": 370.109375
+      },
+      "sha256": "45b730dc8d5e8e35f248c49abfe415ee11186c7fd07390342698e3f846ef9e43"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+node_modules/
+.env*
+private-runs/
+.DS_Store
+.verify/
+evidence/preview-*.png
+evaluation/candidate*.jsonl

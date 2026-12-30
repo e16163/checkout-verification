@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkout verification · Local report</title>
+<style>
+/*face*/
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#191919;--edge:#282828;--muted:#aaa;--purple:#b2a6ff;--fail:#ff9797}
+body{margin:0;background:var(--bg);color:#f6f6f6;font:400 14px/1.45 Inter,Arial,sans-serif;letter-spacing:-.17px}
+button,select,a{color:inherit;font:inherit;letter-spacing:inherit;text-decoration:none;cursor:pointer;background:none;border:0}
+button,a,.line,header,footer,nav,aside,.badge,.tool,.row,.caption{display:flex;align-items:center;gap:8px}
+button,a{justify-content:center;padding:0}
+button:hover,a:hover{color:white;background:#2c2c2c}
+:focus-visible{outline:2px solid var(--purple);outline-offset:-2px}
+[hidden]{display:none!important}
+svg.lucide{width:16px;height:16px;stroke-width:1.6;flex:none;vertical-align:middle}
+.fill{flex:1}
+header{height:50px;border-bottom:1px solid var(--edge);padding:0 23px;font-weight:520}
+.app{background:#2b2b2b;border:1px solid #383838;border-radius:4px;padding:3px}
+header strong{font-size:16px;font-weight:560}
+.crumb{position:absolute;left:50%;transform:translateX(-50%);gap:12px;color:var(--muted);font-size:13px}
+.crumb i{font-style:normal;color:#454545}
+.crumb b{color:#fff;font-weight:530}
+.local{font-size:13px;color:#ccc;margin-left:auto}
+.local svg{color:var(--purple)}
+main{height:calc(100dvh - 50px);display:grid;grid-template-columns:49px 32.1% 1fr;grid-template-rows:minmax(0,1fr) 64px}
+aside{grid-row:1/3;border-right:1px solid var(--edge);flex-direction:column;padding:9px 0;gap:5px;color:#aaa}
+aside button,aside a{width:32px;height:32px;border-radius:4px}
+aside .current{background:#303030;color:white}
+aside hr{width:24px;border:0;border-bottom:1px solid #303030;margin:5px 0}
+.viewer{background:radial-gradient(#282828 .8px,transparent 1px) 0 0/16px 16px,#141414;display:grid;place-items:center;container-type:size;border-right:1px solid var(--edge)}
+.phone{position:relative;width:min(82%,35cqh);border-radius:16% / 7.6%;overflow:hidden;box-shadow:0 0 0 3px #060606,0 0 0 5px #242424,0 0 0 6px #090909}
+.phone img{width:100%;display:block}
+#highlight{position:absolute;border:2px solid #c2b5ff;background:#a79afa25;border-radius:4px;transform:translate(-50%,-50%);width:5%;height:4.4%}
+#highlight.bad{border-color:var(--fail);background:#ff6d6d22}
+.report{display:flex;flex-direction:column;min-width:0}
+.title{padding:19px 24px 0}
+h1{margin:0;font-size:24px;font-weight:500;letter-spacing:-.9px}
+.tools{margin-left:auto}
+.tool{height:32px;padding:0 11px;font-size:13px;font-weight:520;background:linear-gradient(#2a2a2a,#232323);box-shadow:inset 0 0 0 1px #ffffff0c;border-radius:4px}
+.tool:hover{filter:brightness(1.25)}
+.primary{background:linear-gradient(#745fff,#5138fa);color:#fff}
+.meta{margin-top:10px;color:var(--muted);gap:14px;font-size:13px}
+.meta strong{color:#eee;font-weight:450;margin-left:2px}
+.badge{padding:4px 9px;color:var(--purple);background:#30294c;border-radius:4px;gap:5px}
+nav{padding:0 24px;gap:24px;color:var(--muted);border-bottom:1px solid var(--edge);margin-top:5px}
+nav button{height:43px;font-size:14px;border-bottom:1px solid transparent}
+nav button[aria-pressed=true]{color:white;border-color:#fff;font-weight:540}
+nav button:hover,.local:hover{background:none}
+#steps{min-height:0;display:grid;grid-template-columns:1fr 1fr;flex:1}
+#list,#inspector,#panel{min-width:0;overflow:auto}
+#list{border-right:1px solid var(--edge)}
+.step{width:100%;padding:11px 15px;align-items:flex-start;justify-content:flex-start;text-align:left;gap:12px}
+.step[aria-current=true]{background:#242424}
+.num{border:1px solid #333;color:#aaa;font-size:12px;min-width:20px;height:20px;text-align:center;border-radius:3px}
+.caption{font-size:12px;color:var(--muted);margin-bottom:4px;gap:5px}
+.caption svg.lucide{width:14px;height:14px}
+.ok{color:var(--purple)}
+.bad{color:var(--fail)}
+.step>svg{margin-left:auto}
+#inspector{font-size:13px;color:#dedede}
+.sub{border-bottom:1px solid var(--edge);height:44px;padding:0 17px;font-weight:550}
+.sub button{color:#aaa;padding:4px}
+.detail{padding:20px}
+.action{display:grid;place-items:center;background:#242424;width:42px;height:42px;border:1px solid #303030;border-radius:4px}
+.action svg.lucide{width:20px;height:20px}
+.detail p{margin:18px 0;line-height:1.6}
+label,.label{display:flex;align-items:center;gap:6px;text-transform:uppercase;color:#adadad;font-size:11px;font-weight:550;letter-spacing:.12px}
+.detail strong{display:block;font-size:14px;font-weight:540;color:#fff;margin-top:3px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:7px 0 18px}
+.cards>div,.note,.crop{background:#232323;border-radius:4px;padding:10px}
+.crop{padding:8px;margin:6px 0 17px}
+.crop svg{width:100%;display:block;border-radius:3px;background:#141414}
+.note .label{margin-bottom:7px}
+#panel{padding:22px 26px}
+#panel p{color:#bbb;max-width:66ch;line-height:1.6}
+#panel h2{font-size:17px;font-weight:540}
+#panel h3{font-size:14px;margin:22px 0 5px}
+#panel code{overflow-wrap:anywhere;color:#bbb}
+.row{padding:13px 8px;width:100%;justify-content:space-between;border-bottom:1px solid #303030;text-align:left}
+footer{grid-column:2/4;border-top:1px solid var(--edge);gap:14px;padding:0 20px}
+footer .tool{padding:0;width:32px}
+#speed,#counter{font-size:12px;white-space:nowrap}
+#track{display:flex;flex:1;gap:3px}
+#track button{flex:1;flex-direction:column;gap:4px;font-size:10px;color:#aaa}
+#track svg{width:12px;height:12px}
+#track i{width:100%;background:#39393f;height:5px;border-radius:1px}
+#track button[aria-current=true]{color:var(--purple)}
+#track button[aria-current=true] i{background:var(--purple)}
+#counter{font-variant-numeric:tabular-nums;color:#ccc}
+#eye[aria-pressed=true]{color:var(--purple)}
+#keys{font-size:12px;margin-left:auto}
+dialog{background:#191919;color:white;border:1px solid #383838;border-radius:8px;padding:20px;width:min(380px,95vw)}
+dialog::backdrop{background:#0009}
+dialog input{font:inherit;padding:8px;background:#101010;border:1px solid #444;color:white;width:100%}
+dialog button{padding:6px}
+@media(max-width:1090px){main{grid-template-columns:46px 29% 1fr}.tools{gap:4px}.detail{padding:13px}.title,nav{padding-inline:16px}nav{gap:16px}.step{padding:10px;gap:7px}h1{font-size:21px}.meta{gap:8px}.crumb{display:none}#keys,.tools .wide{display:none}.report{font-size:13px}}
+@media(max-width:850px){
+header{height:44px;padding:0 12px}.local{font-size:12px}
+main{display:flex;flex-direction:column;height:auto;padding-bottom:62px}
+aside{display:none}.phone{width:41cqh}.viewer{height:390px;order:1;border-block:1px solid var(--edge)}
+.report{display:contents}.title{padding:12px 14px}.meta{font-size:12px;flex-wrap:wrap}.tools .tool{width:30px;padding:0}.tools span{display:none}
+nav{order:2;gap:18px;overflow:auto;margin:0}
+nav button{font-size:13px}#steps,#panel{order:3}.step{font-size:13px}
+footer{position:fixed;bottom:0;left:0;right:0;height:56px;background:#191919;padding:0 12px;gap:10px}
+#counter{display:none}
+}
+@media(max-width:620px){#steps{display:flex;flex-direction:column}#inspector{order:-1}#list{border-top:1px solid var(--edge)}#panel{padding:14px}.detail{padding:16px}.title h1{font-size:19px}.meta span:last-child{display:none}.viewer{height:365px}nav{justify-content:space-between;gap:5px}nav button{font-size:12px}.local svg{display:none}}
+</style>
+<header><span class="app">@icon(shopping-bag)</span><strong>Checkout</strong>
+<div class="crumb line">Tests <i>/</i> checkout-totals <i>/</i><b>Report</b></div>
+<span class="line local">Local replay @icon(activity)</span></header>
+<main>
+<aside>
+<button title="Find step" id="find">@icon(search)</button>
+<button title="Previous step" data-d="-1">@icon(arrow-left)</button>
+<button title="Summary" data-tab="Summary">@icon(layout-dashboard)</button>
+<hr>
+<button title="Shopping" data-step="3">@icon(shopping-bag)</button>
+<button title="Food delivery" data-step="7">@icon(utensils)</button>
+<button title="Capture" data-tab="State">@icon(smartphone)</button>
+<button title="Prompts" data-tab="Checks">@icon(bot)</button>
+<button title="Test steps" data-tab="Steps" class="current">@icon(flask-conical)</button>
+<hr>
+<button title="Run information" data-tab="Info">@icon(file-text)</button>
+<button title="Replay commands" data-tab="Info">@icon(terminal)</button>
+<div class="fill"></div><button title="Keyboard shortcuts" class="shortcuts">@icon(keyboard)</button>
+</aside>
+<div class="viewer"><div class="phone"><img id="screen" alt=""><div hidden id="highlight"></div></div></div>
+<section class="report">
+<div class="title"><div class="line"><h1>checkout-totals</h1>
+<div class="line tools"><button id="toggle" class="tool" title="Switch control and altered screen">@icon(arrow-left-right)<span>Compare</span></button>
+<button class="tool" id="save" title="Save screenshot">@icon(download)<span class="wide">Screenshot</span></button>
+<button class="tool primary" id="export" title="Export results">@icon(share-2)<span>Export</span></button></div></div>
+<div class="line meta"><div class="badge">Passed @icon(check)</div><span>Replay steps <strong>8 / 8</strong></span><span>Defects detected <strong>2 / 2</strong></span><span>Runner <strong>Playwright</strong></span></div></div>
+<nav><button>Summary</button><button>Steps</button><button>Checks</button><button>State</button><button>Info</button><button id="keys" class="shortcuts">@icon(keyboard) Shortcuts</button></nav>
+<div id="steps"><div id="list"></div><div id="inspector"></div></div>
+<div id="panel" hidden></div>
+</section>
+<footer><button class="tool" id="play" title="Play replay">@icon(play)</button><button id="speed" title="Change playback speed">1× @icon(chevron-down)</button>
+<div id="track"></div><span id="counter"></span>
+<button id="eye" aria-pressed="false" title="Highlight last digit">@icon(eye)</button>
+<button id="expand" title="Toggle full screen">@icon(maximize)</button></footer>
+</main>
+<dialog><div class="line"><strong id="dialogTitle" class="fill"></strong><button id="close" aria-label="Close">@icon(x)</button></div><div id="dialogBody"></div></dialog>
+<script>
+const data=/*data*/;
+const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
+const names=['Shopping','Food delivery'];
+const title=c=>names[Number(c.basket==='delivery')];
+const money=c=>'$'+(c.amount/100).toFixed(2);
+const src=c=>'data:image/png;base64,'+c.image;
+const steps=data.captures.flatMap(c=>[
+  {c,kind:'Capture',icon:'@icon(scan)',text:(c.delta?'Inspect altered ':'Open ')+title(c).toLowerCase()+' checkout'},
+  {c,kind:'Validation',icon:'@icon(file-check)',text:c.delta?'Detect the '+(c.delta<0?'one-cent shortfall':'one-cent overcharge'):'Verify the total is '+money(c)}
+]);
+let index=3,tab='Steps',timer,speed=1;
+const current=()=>steps[index].c;
+const dialog=$('dialog');
+function render(){
+  const step=steps[index], c=step.c, changed=c.delta!==0, validating=index%2===1;
+  const digit=c.area, label=title(c), target=money(c);
+  const explanation=changed?'The screen shows '+c.total+' instead of '+target+'. The exact-price check rejected the altered checkout.':'The screen shows '+c.total+', which matches the independently calculated total.';
+  $('#screen').src=src(c);
+  $('#screen').alt=label+' checkout showing '+c.total;
+  const mark=$('#highlight');
+  mark.classList.toggle('bad',changed);
+  mark.style.left=(digit.left+digit.width/2)/420*100+'%';
+  mark.style.top=(digit.top+digit.height/2)/884*100+'%';
+  $('#list').innerHTML=steps.map((s,i)=>'<button class="step" data-step="'+i+'" aria-current="'+(i===index)+'"><span class="num">'+(i+1)+'</span><span class="fill"><span class="caption">'+s.icon+s.kind+' · '+title(s.c)+'</span>'+s.text+'</span><span class="ok">@icon(check)</span></button>').join('');
+  $('#track').innerHTML=steps.map((s,i)=>'<button data-step="'+i+'" title="'+s.text+'" aria-current="'+(i===index)+'">'+s.icon+'<i></i>'+(i+1)+'</button>').join('');
+  $('#counter').textContent='Step '+(index+1)+' / 8';
+  $('#inspector').innerHTML='<div class="line sub"><button data-d="-1" title="Previous">@icon(chevron-left)</button>Step '+(index+1)+': '+step.kind+'<div class="fill"></div><button data-d="1" title="Next">@icon(chevron-right)</button></div>'+
+  '<div class="detail"><div class="line"><div class="action">'+step.icon+'</div><div class="fill"><div class="label">'+label+'</div><strong>'+(validating?'Check total':'Screenshot')+'</strong></div><span class="caption">@icon(circle-check) Passed</span></div>'+
+  '<p id="finding">'+(validating?explanation:changed?'Compared with the control, only the last digit of the total changed.':'Captured the control screen at 420 × 884 pixels. The visible total is '+c.total+'.')+'</p>'+
+  '<div class="caption">@icon(scan-line) '+c.pixels+' changed pixels &nbsp; @icon(image) '+c.id+'.png</div><br>'+
+  '<div class="label">Details</div><div class="cards"><div><div class="label">Expected</div><strong>'+target+'</strong></div><div><div class="label">Displayed</div><strong><span class="'+(changed?'bad':'')+'">'+c.total+'</span></strong></div></div>'+
+  '<div class="label">@icon(target) Total row</div><div class="crop"><svg viewBox="20 '+(digit.top-14)+' 380 58"><image width="420" height="884" href="'+src(c)+'"/></svg></div>'+
+  '<div class="note"><div class="label">@icon(circle-check) '+(changed?'Defect detected':'Control verified')+'</div>'+(changed?'The checkout is deliberately wrong. The regression test passes when it catches the mismatch.':'The control matches the answer key. Restoring it after the edit also restores the original pixels.')+'</div></div>';
+  $('#steps').hidden=tab!=='Steps';
+  $('#panel').hidden=tab==='Steps';
+  all('nav button:not(#keys)').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===tab)));
+  all('aside [data-tab]').forEach(b=>b.classList.toggle('current',b.dataset.tab===tab));
+  if(tab==='Summary') $('#panel').innerHTML='<h2>Local regression results</h2><p>Both controls passed and both intentional one-cent errors were caught. This replay shows local Chromium results only.</p>'+data.captures.map((r,i)=>'<button class="row" data-step="'+(i*2+1)+'">'+title(r)+' · '+(r.delta?'Altered':'Control')+'<span>'+r.total+'</span><span class="ok">'+(r.delta?'Detected':'Passed')+' @icon(chevron-right)</span></button>').join('');
+  if(tab==='State') $('#panel').innerHTML='<h2>'+label+' · '+c.id+'</h2><p>Visible amount '+c.total+' · Expected '+target+'</p><h3>Screenshot SHA-256</h3><code>'+c.sha256+'</code><div class="cards">'+data.captures.filter(r=>r.basket===c.basket).map(r=>'<button class="tool" data-step="'+(data.captures.indexOf(r)*2+1)+'">'+(r.delta?'Altered':'Control')+' '+r.total+'</button>').join('')+'</div>';
+  if(tab==='Checks') $('#panel').innerHTML='<h2>Verify prompts · '+label+'</h2><p>This replay compares integer cents. The separate evaluation checks saved price readings.</p>'+c.prompts.map((p,i)=>'<h3>'+['Grouped validation','Focused validation','Extract and compare'][i]+'</h3><p>'+p+'</p>').join('')+'<code>Expected '+c.amount+' cents</code>';
+  if(tab==='Info') $('#panel').innerHTML='<h2>Local report</h2><p>Independent checkout experiment using synthetic web pages in Chromium '+data.chromium+'. The phone frame illustrates the viewport. No device session or payment occurred.</p><h3>Replay commands</h3><code>npm test<br>npm run replay</code><p>The timeline advances through eight checks on four screenshots. Playback speed is illustrative.</p><p>Layout based on Revyl’s public report preview. This file is generated locally and is not an official Revyl report.</p>';
+  if(tab==='Steps' && innerWidth>850) $('#list [aria-current=true]').scrollIntoView({block:'nearest'});
+}
+function stop(){
+  clearInterval(timer);timer=null;
+  $('#play').innerHTML='@icon(play)';$('#play').title='Play replay'
+}
+function go(i){stop();index=(i+8)%8;tab='Steps';render()}
+function play(){
+  if(timer){stop();return}
+  if(index===7)index=0;
+  tab='Steps';render();
+  $('#play').innerHTML='@icon(pause)';$('#play').title='Pause replay';
+  timer=setInterval(()=>{index++;render();if(index===7)stop()},2600/speed)
+}
+function download(url,name){
+  const a=document.createElement('a');a.href=url;a.download=name;a.click()
+}
+$('#save').onclick=()=>download(src(current()),current().id+'.png');
+$('#export').onclick=()=>{
+  const rows=data.captures.map(({image,...rest})=>rest);
+  const url=URL.createObjectURL(new Blob([JSON.stringify({source:'local',chromium:data.chromium,captures:rows},null,2)],{type:'application/json'}));
+  download(url,'checkout-totals.json');setTimeout(()=>URL.revokeObjectURL(url),2000);
+};
+$('#play').onclick=play;
+$('#toggle').onclick=()=>go(index^2);
+$('#speed').onclick=()=>{speed=speed===4?1:speed*2;$('#speed').firstChild.textContent=speed+'× ';if(timer){stop();play()}};
+$('#eye').onclick=()=>{const mark=$('#highlight');mark.hidden=!mark.hidden;$('#eye').setAttribute('aria-pressed',String(!mark.hidden))};
+if(!document.fullscreenEnabled)$('#expand').hidden=true;
+$('#expand').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+$('#close').onclick=()=>dialog.close();
+function find(){
+  stop();$('#dialogTitle').textContent='Find step';
+  $('#dialogBody').innerHTML='<input type="search" aria-label="Find step" placeholder="Search steps">'+$('#list').innerHTML;
+  $('dialog input').oninput=e=>all('dialog .step').forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(e.target.value.toLowerCase()));
+  dialog.showModal();$('dialog input').focus()
+}
+$('#find').onclick=find;
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.step){dialog.close();go(Number(b.dataset.step))}
+  else if(b.dataset.d)go(index+Number(b.dataset.d));
+  else if(b.classList.contains('shortcuts')){
+    stop();$('#dialogTitle').textContent='Keyboard shortcuts';$('#dialogBody').innerHTML='<p>Space — Play or pause</p><p>← / → — Previous or next step</p><p>C — Compare control and altered</p><p>F — Find step</p><p>H — Highlight last digit</p>';dialog.showModal()
+  }else if(b.matches('nav button,[data-tab]')){stop();tab=b.dataset.tab||b.textContent;render()}
+});
+document.addEventListener('keydown',e=>{
+  if(dialog.open||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='ArrowRight')go(index+1);
+  if(e.key==='ArrowLeft')go(index-1);
+  if(e.key===' '&&!e.target.closest('button')){e.preventDefault();play()}
+  if(e.key==='c')$('#toggle').click();
+  if(e.key==='h')$('#eye').click();
+  if(e.key==='f')find()
+});
+render();
+</script></html>
